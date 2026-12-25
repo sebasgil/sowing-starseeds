@@ -1,0 +1,13 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { REPLY } from '../config';
+interface Props { post: CollectionEntry<'posts'> }
+const { title, lang, discuss_url } = Astro.props.post.data;
+const mailto = `mailto:${REPLY.address}?subject=${encodeURIComponent(title)}`;
+---
+{(REPLY.enabled || discuss_url) && (
+  <p class="reply">
+    {REPLY.enabled && <a href={mailto}>{lang === 'es' ? 'Responder por correo' : 'Reply by email'}</a>}
+    {discuss_url && <a href={discuss_url}>Discuss on Substack</a>}
+  </p>
+)}

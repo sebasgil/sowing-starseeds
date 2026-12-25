@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sowing-starseeds.space/sitemap-index.xml

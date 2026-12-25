@@ -1,0 +1,36 @@
+---
+import 'katex/dist/katex.min.css';
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PostFooter from '../components/PostFooter.astro';
+import { CATEGORIES } from '../config';
+import { formatDate } from '../lib/posts';
+
+export async function getStaticPaths() {
+  const entries = [...(await getCollection('posts')), ...(await getCollection('pages'))];
+  const slugs = entries.map((e) => e.id);
+  const clash = slugs.find((s, i) => slugs.indexOf(s) !== i);
+  if (clash) throw new Error(`Two entries share the address /${clash}/`);
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { title, description, lang } = entry.data;
+const { Content } = await render(entry);
+const post = entry.collection === 'posts' ? entry : undefined;
+const category = post && CATEGORIES[post.data.category];
+---
+<Base title={title} description={description} lang={lang} type={post ? 'article' : 'website'} published={post?.data.date}>
+  <article>
+    <h1>{title}</h1>
+    {post && category && (
+      <p class="meta">
+        <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, lang)}</time>
+        <span aria-hidden="true"> · </span>
+        <a href={`/category/${category.path}/`}>{category.name}</a>
+      </p>
+    )}
+    <div class:list={['panel', 'prose', post ? 'post' : 'page']}><Content /></div>
+    {post && <PostFooter post={post} />}
+  </article>
+</Base>
